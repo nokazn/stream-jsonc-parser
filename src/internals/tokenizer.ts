@@ -6,6 +6,8 @@ export type Scalar = string | number | boolean | null;
 export type TokenHandler = {
   onPunctuator(punctuator: Punctuator): void;
   onScalar(value: Scalar): void;
+  /** called at the beginning of a string. The string is validated, but reported as an empty one if this returns false. */
+  isStringNeeded(): boolean;
 };
 
 const STATE = Object.freeze({
@@ -73,6 +75,12 @@ export const quote = (text: string): string =>
   `\`${text.length > MAX_QUOTED_LENGTH ? `${text.slice(0, MAX_QUOTED_LENGTH)}…` : text}\``;
 
 /**
+ * Copies a string cut out of a chunk. Engines such as V8 make a slice refer to the original string,
+ * so a short value would keep the whole chunk in memory otherwise.
+ */
+const detach = (text: string): string => ` ${text}`.slice(1);
+
+/**
  * Splits a document into tokens. A document can be cut into chunks at any point, even in the middle of a token.
  */
 export class Tokenizer {
@@ -81,6 +89,7 @@ export class Tokenizer {
   /** the part of the current token which has been read */
   #buffer = "";
   #hexDigits = "";
+  #isStringNeeded = true;
 
   #chunkOffset = 0;
   #tokenOffset = 0;
@@ -174,6 +183,7 @@ export class Tokenizer {
     this.#buffer = "";
     if (code === CHAR.DOUBLE_QUOTE) {
       this.#state = STATE.STRING;
+      this.#isStringNeeded = this.#handler.isStringNeeded();
       return index + 1;
     }
     if (code === CHAR.SLASH) {
@@ -209,11 +219,12 @@ export class Tokenizer {
       const code = chunk.charCodeAt(index);
       if (code === CHAR.DOUBLE_QUOTE) {
         this.#state = STATE.DEFAULT;
-        this.#handler.onScalar(this.#buffer + chunk.slice(start, index));
+        this.#appendString(chunk.slice(start, index));
+        this.#handler.onScalar(detach(this.#buffer));
         return index + 1;
       }
       if (code === CHAR.BACKSLASH) {
-        this.#buffer += chunk.slice(start, index);
+        this.#appendString(chunk.slice(start, index));
         this.#state = STATE.STRING_ESCAPE;
         return index + 1;
       }
@@ -226,8 +237,14 @@ export class Tokenizer {
         );
       }
     }
-    this.#buffer += chunk.slice(start);
+    this.#appendString(chunk.slice(start));
     return chunk.length;
+  }
+
+  #appendString(text: string): void {
+    if (this.#isStringNeeded) {
+      this.#buffer += text;
+    }
   }
 
   #scanStringEscape(chunk: string, index: number): number {
@@ -241,7 +258,7 @@ export class Tokenizer {
     if (unescaped === undefined) {
       throw this.createError("Invalid escape sequence in a string", this.#chunkOffset + index);
     }
-    this.#buffer += unescaped;
+    this.#appendString(unescaped);
     this.#state = STATE.STRING;
     return index + 1;
   }
@@ -253,7 +270,7 @@ export class Tokenizer {
     }
     this.#hexDigits += char;
     if (this.#hexDigits.length === 4) {
-      this.#buffer += String.fromCharCode(Number.parseInt(this.#hexDigits, 16));
+      this.#appendString(String.fromCharCode(Number.parseInt(this.#hexDigits, 16)));
       this.#state = STATE.STRING;
     }
     return index + 1;

@@ -47,6 +47,8 @@ export class DocumentParser {
   readonly #tokenizer = new Tokenizer({
     onPunctuator: (punctuator) => this.#handlePunctuator(punctuator),
     onScalar: (value) => this.#handleScalar(value),
+    // keys are needed for paths, and unexpected strings for error messages
+    isStringNeeded: () => !this.#isValueExpected || this.#isValueNeeded,
   });
   // the tokenizer takes care of a byte order mark
   readonly #decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
@@ -172,7 +174,7 @@ export class DocumentParser {
   }
 
   #openContainer(punctuator: "[" | "{"): void {
-    const isNeeded = this.#frames.at(-1)?.container !== undefined || this.#isSelected;
+    const isNeeded = this.#isValueNeeded;
     const isOnPath = this.#isOnPath;
     if (punctuator === "[") {
       this.#frames.push({ type: "array", container: isNeeded ? [] : undefined, key: 0, isOnPath });
@@ -210,6 +212,11 @@ export class DocumentParser {
     } else {
       setProperty(parent.container, parent.key, value);
     }
+  }
+
+  /** whether the value at the current position is, or is a part of, a value to report */
+  get #isValueNeeded(): boolean {
+    return this.#frames.at(-1)?.container !== undefined || this.#isSelected;
   }
 
   /** whether the value at the current position is what the pattern points to */

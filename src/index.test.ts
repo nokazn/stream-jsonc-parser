@@ -413,9 +413,24 @@ describe("streamValues", () => {
     await expect(values.next()).rejects.toThrow(JsoncSyntaxError);
   });
 
+  test("doesn't accumulate a long string which is not yielded", async () => {
+    // longer in total than the longest string V8 can hold
+    const chunk = "a".repeat(2 ** 24);
+    function* read() {
+      yield `{ "skipped": "`;
+      for (let i = 0; i < 40; i++) {
+        yield chunk;
+      }
+      yield `\\n\\u3042", "b": "c" }`;
+    }
+    await expect(collect(read(), ["b"])).resolves.toStrictEqual([{ path: ["b"], value: "c" }]);
+  }, 30_000);
+
   test("validates the values which are not yielded", async () => {
     await expect(collect(`{ "a": [1 2] }`, ["b"])).rejects.toThrow(JsoncSyntaxError);
     await expect(collect(`{ "b": 1`, ["b"])).rejects.toThrow(JsoncSyntaxError);
+    await expect(collect(`{ "a": "\\x" }`, ["b"])).rejects.toThrow("Invalid escape sequence");
+    await expect(collect(`{ "a": ["c" "d"] }`, ["b"])).rejects.toThrow("but got `\"d\"`");
   });
 
   test.each<[string, (stream: ReadableStream<JsoncChunk>) => JsoncSource]>([
