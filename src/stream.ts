@@ -28,8 +28,8 @@ async function* readStream(stream: ReadableStreamLike<JsoncChunk>): AsyncGenerat
 }
 
 const toIterable = (source: JsoncSource): Iterable<JsoncChunk> | AsyncIterable<JsoncChunk> => {
-  // these are iterable too, but not by chunk
-  if (typeof source === "string" || source instanceof Uint8Array) {
+  // these are iterable too, but not by chunk. `instanceof` would miss bytes from another realm.
+  if (typeof source === "string" || ArrayBuffer.isView(source)) {
     return [source];
   }
   return Symbol.asyncIterator in source || Symbol.iterator in source

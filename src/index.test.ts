@@ -1,4 +1,5 @@
 import { Readable } from "node:stream";
+import { runInNewContext } from "node:vm";
 import { describe, expect, test, vi } from "vitest";
 import { JsoncParser, JsoncSyntaxError, parse, parseStream, streamValues } from "./index.js";
 
@@ -333,6 +334,7 @@ describe("parseStream", () => {
   test.each<[string, () => JsoncSource]>([
     ["a string", () => DOCUMENT],
     ["bytes", () => bytes],
+    ["bytes from another realm", () => runInNewContext("Uint8Array.from(bytes)", { bytes }) as Uint8Array],
     ["an iterable", () => chunks],
     ["a Node.js stream", () => Readable.from([Buffer.from(bytes)])],
     ["a ReadableStream", () => toReadableStream(chunks)],
