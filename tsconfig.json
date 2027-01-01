@@ -1,5 +1,5 @@
 {
-  "extends": "@tsconfig/node20/tsconfig.json",
+  "extends": "@tsconfig/node22/tsconfig.json",
   "compilerOptions": {
     /* Visit https://aka.ms/tsconfig to read more about this file */
 
@@ -9,10 +9,9 @@
     // "reactNamespace": "",                             /* Specify the object invoked for 'createElement'. This only applies when targeting 'react' JSX emit. */
 
     /* Modules */
-    "baseUrl": "./", /* Specify the base directory to resolve non-relative module names. */
     "paths": {
       "~/*": [
-        "src/*"
+        "./src/*"
       ]
     }, /* Specify a set of entries that re-map imports to additional lookup locations. */
     // "resolvePackageJsonExports": true,                /* Use the package.json 'exports' field when resolving package imports. */
@@ -20,6 +19,8 @@
     // "allowArbitraryExtensions": true,                 /* Enable importing files with any extension, provided a declaration file is present. */
 
     /* Emit */
+    "allowJs": true, /* Type-check `eslint.config.js` too. */
+    "noEmit": true, /* Files are emitted only through `tsconfig.build.json`. */
     "declaration": true, /* Generate .d.ts files from TypeScript and JavaScript files in your project. */
     "declarationMap": true, /* Create sourcemaps for d.ts files. */
 

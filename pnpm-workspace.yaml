@@ -1,0 +1,3 @@
+allowBuilds:
+  # The postinstall only pre-links the binary; `dprint` works without it.
+  dprint: false

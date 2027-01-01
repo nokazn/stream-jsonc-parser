@@ -20,9 +20,9 @@
     {
       devShells.default = pkgs.mkShell {
         buildInputs = with pkgs; [
-          nodejs_20
-          nodePackages.pnpm
-          nodePackages.typescript
+          nodejs_26
+          pnpm
+          typescript
           treefmt
           dprint
         ];

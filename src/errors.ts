@@ -17,7 +17,7 @@ export class ExpectedError extends Error {
       super(init.message, init.options);
       return this;
     }
-    const actual = `\`${init.actual}\`` ?? "`` (empty string)";
+    const actual = init.actual === undefined ? "end of input" : `\`${init.actual}\``;
     const message = `Expected ${init.expected}, but got ${actual}`;
     super(message, init.options);
   }

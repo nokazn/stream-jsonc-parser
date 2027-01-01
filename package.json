@@ -9,8 +9,8 @@
     "name": "nokazn",
     "url": "https://github.com/nokazn"
   },
-  "type": "module",
   "sideEffects": false,
+  "type": "module",
   "exports": {
     "require": "./lib/index.js",
     "import": "./esm/index.js",
@@ -39,14 +39,19 @@
     "test": "vitest"
   },
   "devDependencies": {
-    "@tsconfig/node20": "^20.1.2",
-    "@types/eslint": "^8.56.2",
-    "@types/node": "^20.11.5",
-    "concurrently": "^8.2.2",
-    "eslint": "^8.56.0",
-    "eslint-config-prettier": "^9.1.0",
-    "typescript": "^5.3.3",
-    "typescript-eslint": "^7.0.1",
-    "vitest": "^1.2.1"
+    "@dprint/json": "^0.28.3",
+    "@dprint/markdown": "^0.31.1",
+    "@dprint/toml": "^0.11.3",
+    "@dprint/typescript": "^0.104.2",
+    "@eslint/js": "^10.0.1",
+    "@tsconfig/node22": "^22.0.8",
+    "@types/node": "^26.6.12",
+    "concurrently": "^10.1.0",
+    "dprint": "^0.67.2",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.79.0",
+    "vitest": "^5.1.2"
   }
 }

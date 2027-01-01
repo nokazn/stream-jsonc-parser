@@ -3,14 +3,14 @@ import eslintConfigPrettier from "eslint-config-prettier";
 import tsEslint from "typescript-eslint";
 
 const parserOptions = Object.freeze({
-  project: true,
+  projectService: true,
   tsconfigRootDir: import.meta.dirname,
   sourceType: "module",
   ecmaVersion: 2023,
 });
 
 /**
- * @type {import("eslint").Linter.FlatConfig}
+ * @type {import("eslint").Linter.Config[]}
  */
 export default [
   {
