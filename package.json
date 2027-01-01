@@ -1,9 +1,20 @@
 {
-  "name": "jsonc-parser",
+  "name": "stream-jsonc-parser",
   "version": "0.1.0",
   "private": true,
-  "description": "JSONC parser",
-  "keywords": [],
+  "description": "Streaming JSONC (JSON with comments) parser",
+  "keywords": [
+    "json",
+    "jsonc",
+    "parser",
+    "stream",
+    "streaming",
+    "comments"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nokazn/stream-jsonc-parser.git"
+  },
   "license": "MIT",
   "author": {
     "name": "nokazn",
@@ -12,23 +23,19 @@
   "sideEffects": false,
   "type": "module",
   "exports": {
-    "require": "./lib/index.js",
-    "import": "./esm/index.js",
-    "default": "./lib/index.js"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
   },
-  "main": "lib/index.js",
-  "module": "esm/index.js",
-  "types": "types/index.d.ts",
-  "directories": {
-    "lib": "lib",
-    "test": "test"
-  },
+  "types": "./dist/index.d.ts",
   "files": [
-    "lib",
-    "esm",
-    "src"
+    "dist",
+    "src",
+    "!src/**/*.test.ts"
   ],
   "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "check": "concurrently -c auto npm:check:*",
     "check:fmt": "dprint check './**/*.{,m,c}{t,j}s' './**/*.{json,toml,md}'",
     "check:lint": "eslint './**/*.{,m,c}{t,j}s'",
@@ -36,7 +43,8 @@
     "fix": "concurrently -c auto npm:fix:*",
     "fix:fmt": "dprint fmt './**/*.{,m,c}{t,j}s' './**/*.{json,toml,md}'",
     "fix:lint": "eslint --fix './**/*.{,m,c}{t,j}s'",
-    "test": "vitest"
+    "test": "vitest",
+    "prepack": "pnpm build"
   },
   "devDependencies": {
     "@dprint/json": "^0.28.3",
@@ -53,5 +61,8 @@
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.79.0",
     "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22.12"
   }
 }

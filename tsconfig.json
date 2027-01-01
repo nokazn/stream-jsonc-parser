@@ -9,11 +9,6 @@
     // "reactNamespace": "",                             /* Specify the object invoked for 'createElement'. This only applies when targeting 'react' JSX emit. */
 
     /* Modules */
-    "paths": {
-      "~/*": [
-        "./src/*"
-      ]
-    }, /* Specify a set of entries that re-map imports to additional lookup locations. */
     // "resolvePackageJsonExports": true,                /* Use the package.json 'exports' field when resolving package imports. */
     // "resolveJsonModule": true,                        /* Enable importing .json files. */
     // "allowArbitraryExtensions": true,                 /* Enable importing files with any extension, provided a declaration file is present. */
@@ -44,7 +39,6 @@
   ],
   "exclude": [
     "**/node_modules",
-    "lib",
-    "esm"
+    "dist"
   ]
 }
