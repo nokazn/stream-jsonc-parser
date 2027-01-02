@@ -48,6 +48,8 @@ for await (const { path, value } of streamValues(response.body!, ["users", "*"])
 
 Object keys are matched by strings, and array indexes by numbers. Leaving the loop cancels the stream.
 
+Every value of a duplicate key is yielded, unlike `parse()`, which uses the last one. A document passed as a single string or `Uint8Array` is parsed at once before the first value is yielded.
+
 ### Push chunks by yourself
 
 ```ts

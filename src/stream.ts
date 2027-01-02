@@ -56,8 +56,10 @@ export const parseStream = async (source: JsoncSource): Promise<JsoncValue> => {
 /**
  * Yields the values which match a path one by one, without waiting for the end of the document.
  * The rest of the document is not kept in memory.
+ * The source is parsed chunk by chunk, so a document passed as a single string or `Uint8Array` is parsed at once.
  *
- * @param path object keys and array indexes from the root. `"*"` matches any key or index.
+ * @param path object keys and array indexes from the root. `"*"` matches any key or index, so use
+ * `path` of each entry to tell a key which is literally `*`. Every value of a duplicate key is yielded.
  *
  * @example
  * // { "users": [{ "name": "a" }, { "name": "b" }] }
@@ -77,24 +79,22 @@ export async function* streamValues(
     entries.push({ path, value });
   });
 
-  /** runs a step, and yields the values found even if it fails halfway */
-  function* collect(step: () => void): Generator<JsoncEntry, void, undefined> {
-    let failure: { error: unknown } | undefined;
-    try {
-      step();
-    } catch (error) {
-      failure = { error };
-    }
-    const found = entries;
+  const takeEntries = (): JsoncEntry[] => {
+    const taken = entries;
     entries = [];
-    yield* found;
-    if (failure) {
-      throw failure.error;
-    }
-  }
+    return taken;
+  };
 
-  for await (const chunk of toIterable(source)) {
-    yield* collect(() => document.write(chunk));
+  try {
+    for await (const chunk of toIterable(source)) {
+      document.write(chunk);
+      yield* takeEntries();
+    }
+    document.end();
+  } catch (error) {
+    // the values which were complete before the error
+    yield* takeEntries();
+    throw error;
   }
-  yield* collect(() => document.end());
+  yield* takeEntries();
 }
