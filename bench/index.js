@@ -10,9 +10,9 @@ import { join } from "node:path";
 import { setTimeout } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 
-const { parse, parseStream, streamValues } = /** @type {typeof import("../src/index.js")} */ (
-  await import(new URL("../dist/index.js", import.meta.url).href)
-);
+/** @type {unknown} */
+const library = await import(new URL("../dist/index.js", import.meta.url).href);
+const { parse, parseStream, streamValues } = /** @type {typeof import("../src/index.js")} */ (library);
 
 /** @typedef {{ id: number }} Item */
 /** @typedef {(file: string, onItem: (id: number) => void) => void | Promise<void>} Scenario */
@@ -20,7 +20,9 @@ const { parse, parseStream, streamValues } = /** @type {typeof import("../src/in
 /** @type {Record<string, Scenario>} */
 const SCENARIOS = {
   "JSON.parse()": (file, onItem) => {
-    const items = /** @type {Item[]} */ (JSON.parse(readFileSync(file, "utf8")));
+    /** @type {unknown} */
+    const value = JSON.parse(readFileSync(file, "utf8"));
+    const items = /** @type {Item[]} */ (value);
     items.forEach(({ id }) => onItem(id));
   },
   "parse()": (file, onItem) => {
@@ -121,7 +123,9 @@ if (command === "--measure") {
             encoding: "utf8",
             stdio: ["ignore", "pipe", "pipe"],
           });
-          results[name] = /** @type {unknown} */ (JSON.parse(output));
+          /** @type {unknown} */
+          const result = JSON.parse(output);
+          results[name] = result;
         } catch (error) {
           const { stderr } = /** @type {{ stderr: string }} */ (error);
           results[name] = { failed: /^.*(?:Error:|FATAL ERROR:).*$/m.exec(stderr)?.[0].trim() ?? "unknown error" };
