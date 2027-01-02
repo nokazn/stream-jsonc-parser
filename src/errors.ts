@@ -1,38 +1,23 @@
-type ErrorInitBase = {
-  message: string;
-  options?: ErrorOptions;
+export type JsoncPosition = {
+  /** 0-based offset from the beginning of the document, in UTF-16 code units */
+  offset: number;
+  /** 1-based line number */
+  line: number;
+  /** 1-based column number, in UTF-16 code units */
+  column: number;
 };
 
-type ExpectedErrorInitBase = {
-  actual: string | undefined;
-  expected: string;
-  options?: ErrorOptions;
-};
+/** Thrown when a document is not valid JSONC. */
+export class JsoncSyntaxError extends SyntaxError {
+  override readonly name = "JsoncSyntaxError";
+  readonly offset: number;
+  readonly line: number;
+  readonly column: number;
 
-type ExpectedErrorInit = ErrorInitBase | ExpectedErrorInitBase;
-
-export class ExpectedError extends Error {
-  constructor(init: ExpectedErrorInit) {
-    if ("message" in init) {
-      super(init.message, init.options);
-      return this;
-    }
-    const actual = `\`${init.actual}\`` ?? "`` (empty string)";
-    const message = `Expected ${init.expected}, but got ${actual}`;
-    super(message, init.options);
-  }
-}
-
-export class ExpectedValueError extends Error {
-  constructor() {
-    // TODO: refine error message
-    super("Expected a value, but got nothing");
-  }
-}
-
-export class UnexpectedNewlineError extends Error {
-  constructor() {
-    // TODO: refine error message
-    super("Unexpected new line");
+  constructor(message: string, { offset, line, column }: JsoncPosition) {
+    super(`${message} (line ${line}, column ${column})`);
+    this.offset = offset;
+    this.line = line;
+    this.column = column;
   }
 }
