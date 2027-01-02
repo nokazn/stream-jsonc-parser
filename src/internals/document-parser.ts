@@ -45,7 +45,7 @@ export class DocumentParser {
   readonly #onValue: (value: JsoncValue, path: JsoncPath) => void;
   readonly #tokenizer = new Tokenizer({
     onPunctuator: (punctuator) => this.#handlePunctuator(punctuator),
-    onScalar: (value) => this.#handleScalar(value),
+    onScalar: (value, text) => this.#handleScalar(value, text),
     // keys are needed for paths, and unexpected strings for error messages
     isStringNeeded: () => !this.#isValueExpected || this.#isValueNeeded,
   });
@@ -62,6 +62,9 @@ export class DocumentParser {
   }
 
   write(chunk: JsoncChunk): void {
+    if (chunk.length === 0) {
+      return;
+    }
     this.#run(() => {
       if (typeof chunk === "string") {
         this.#flushDecoder();
@@ -104,7 +107,7 @@ export class DocumentParser {
     return this.#tokenizer.createError(`Expected ${this.#expectation}, but got ${actual}`);
   }
 
-  #handleScalar(value: Scalar): void {
+  #handleScalar(value: Scalar, text?: string): void {
     const frame = this.#frames.at(-1);
     if (this.#expectation === EXPECTATION.KEY_OR_END && frame?.type === "object" && typeof value === "string") {
       frame.key = value;
@@ -112,7 +115,7 @@ export class DocumentParser {
       return;
     }
     if (!this.#isValueExpected) {
-      throw this.#createUnexpectedError(quote(JSON.stringify(value)));
+      throw this.#createUnexpectedError(quote(text ?? JSON.stringify(value)));
     }
     this.#completeValue(value);
   }

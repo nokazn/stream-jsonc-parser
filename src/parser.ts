@@ -22,7 +22,7 @@ export class JsoncParser {
   /**
    * Parses the next chunk. A document can be split at any point, even in the middle of a token or a character.
    *
-   * @throws {JsoncSyntaxError} if the document turns out to be invalid. The parser keeps throwing it from then on.
+   * @throws {JsoncSyntaxError} if the document turns out to be invalid. The parser keeps throwing it until `end()`.
    * @throws {TypeError} if bytes are not valid UTF-8
    */
   write(chunk: JsoncChunk): void {
@@ -30,16 +30,18 @@ export class JsoncParser {
   }
 
   /**
-   * Finishes the document, and gets ready for another one.
+   * Finishes the document, and gets ready for another one even if it throws an error.
    *
    * @throws {JsoncSyntaxError} if the document is incomplete
    */
   end(): JsoncValue {
-    this.#document.end();
-    // always set, or the line above throws an error
-    const result = this.#result as JsoncValue;
-    this.#reset();
-    return result;
+    try {
+      this.#document.end();
+      // always set, or the line above throws an error
+      return this.#result as JsoncValue;
+    } finally {
+      this.#reset();
+    }
   }
 
   /**
@@ -49,8 +51,12 @@ export class JsoncParser {
    */
   parse(input: JsoncChunk): JsoncValue {
     this.#reset();
-    this.write(input);
-    return this.end();
+    try {
+      this.write(input);
+      return this.end();
+    } finally {
+      this.#reset();
+    }
   }
 
   #reset(): void {

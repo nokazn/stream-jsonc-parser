@@ -171,6 +171,8 @@ describe("parse", () => {
     ["[,]", "Expected a value or `]`, but got `,`", 1, 2],
     ["[1,,]", "Expected a value or `]`, but got `,`", 1, 4],
     ["[1 2]", "Expected `,` or `]`, but got `2`", 1, 4],
+    ["[1 -0]", "Expected `,` or `]`, but got `-0`", 1, 4],
+    ["[1 1e999]", "Expected `,` or `]`, but got `1e999`", 1, 4],
     ["[1/**/2]", "Expected `,` or `]`, but got `2`", 1, 7],
     ["[1}", "Expected `,` or `]`, but got `}`", 1, 3],
     ["[}", "Expected a value or `]`, but got `}`", 1, 2],
@@ -292,7 +294,22 @@ describe("JsoncParser#write", () => {
     expect(error).toBeInstanceOf(JsoncSyntaxError);
     expect(catchError(() => parser.write("2]"))).toBe(error);
     expect(catchError(() => parser.end())).toBe(error);
-    expect(parser.parse("[2]")).toStrictEqual([2]);
+  });
+
+  test("can be reused after `end()` or `parse()` fails", () => {
+    const parser = new JsoncParser();
+    parser.write("[1");
+    expect(() => parser.end()).toThrow(JsoncSyntaxError);
+    parser.write("[2]");
+    expect(parser.end()).toStrictEqual([2]);
+    expect(() => parser.parse("}")).toThrow(JsoncSyntaxError);
+    parser.write("[3]");
+    expect(parser.end()).toStrictEqual([3]);
+  });
+
+  test("ignores empty chunks", () => {
+    const bytes = new TextEncoder().encode(`"あ"`);
+    expect(parseInChunks(["", bytes.subarray(0, 2), "", new Uint8Array(), bytes.subarray(2)])).toBe("あ");
   });
 
   test("can be reused after `end()`", () => {

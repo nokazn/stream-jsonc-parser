@@ -5,7 +5,8 @@ export type Scalar = string | number | boolean | null;
 
 export type TokenHandler = {
   onPunctuator(punctuator: Punctuator): void;
-  onScalar(value: Scalar): void;
+  /** @param text how the value is written in the document, for an error message */
+  onScalar(value: Scalar, text?: string): void;
   /** called at the beginning of a string. The string is validated, but reported as an empty one if this returns false. */
   isStringNeeded(): boolean;
 };
@@ -294,7 +295,7 @@ export class Tokenizer {
       throw this.createError(`Invalid number ${quote(this.#buffer)}`);
     }
     this.#state = STATE.DEFAULT;
-    this.#handler.onScalar(Number(this.#buffer));
+    this.#handler.onScalar(Number(this.#buffer), this.#buffer);
   }
 
   #scanKeyword(chunk: string, start: number): number {
