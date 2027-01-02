@@ -1,4 +1,5 @@
 import { Readable } from "node:stream";
+import { setFlagsFromString } from "node:v8";
 import { runInNewContext } from "node:vm";
 import { describe, expect, test, vi } from "vitest";
 import { JsoncParser, JsoncSyntaxError, parse, parseStream, streamValues } from "./index.js";
@@ -455,4 +456,75 @@ describe("streamValues", () => {
     expect(onCancel).toHaveBeenCalledOnce();
     expect(stream.locked).toBe(false);
   });
+});
+
+describe("memory usage", () => {
+  const MB = 1024 * 1024;
+  setFlagsFromString("--expose-gc");
+  const gc = runInNewContext("gc") as () => void;
+
+  /** generates an array of objects, and reports the largest amount of memory in use while it is being read */
+  const createSource = (size: number) => {
+    const encoder = new TextEncoder();
+    gc();
+    const baseline = process.memoryUsage().heapUsed;
+    let peak = 0;
+    function* read() {
+      let written = 0;
+      for (let id = 0, count = 0; written < size; count++) {
+        let text = "";
+        while (text.length < 64 * 1024) {
+          text += `${id === 0 ? "[" : ","}{ "id": ${id++}, "name": "the name of user ${id}", "tags": ["a", "b\\n"] } // comment\n`;
+        }
+        written += text.length;
+        yield encoder.encode(text);
+        if (count % 32 === 0) {
+          gc();
+          peak = Math.max(peak, process.memoryUsage().heapUsed - baseline);
+        }
+      }
+      yield "]";
+    }
+    return { source: read(), getPeak: () => peak };
+  };
+
+  const countValues = async (source: JsoncSource, path: JsoncPath) => {
+    let count = 0;
+    for await (const entry of streamValues(source, path)) {
+      count += entry.path.length > 0 ? 1 : 0;
+    }
+    return count;
+  };
+
+  test.each<[path: JsoncPath]>([[["*"]], [["*", "id"]], [[0]]])(
+    "stays constant however large the document is when values at %j are picked out",
+    async (path) => {
+      for (const size of [4 * MB, 32 * MB]) {
+        const { source, getPeak } = createSource(size);
+        await expect(countValues(source, path)).resolves.toBeGreaterThan(0);
+        expect(getPeak()).toBeLessThan(2 * MB);
+      }
+    },
+    30_000,
+  );
+
+  // V8 always copies strings shorter than 13 characters, so the names are longer than that
+  test("doesn't keep the chunks which short values are cut out of", async () => {
+    const { source, getPeak } = createSource(32 * MB);
+    const names: unknown[] = [];
+    for await (const { path, value } of streamValues(source, ["*", "name"])) {
+      if (Number(path[0]) % 100 === 0) {
+        names.push(value);
+      }
+    }
+    expect(names.length).toBeGreaterThan(1000);
+    expect(getPeak()).toBeLessThan(2 * MB);
+  }, 30_000);
+
+  test("grows with the document when the whole of it is parsed", async () => {
+    // makes sure that the test above is able to detect values kept in memory
+    const { source, getPeak } = createSource(16 * MB);
+    await parseStream(source);
+    expect(getPeak()).toBeGreaterThan(16 * MB);
+  }, 30_000);
 });
