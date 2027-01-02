@@ -1,5 +1,4 @@
 import eslint from "@eslint/js";
-import eslintConfigPrettier from "eslint-config-prettier";
 import tsEslint from "typescript-eslint";
 
 const parserOptions = Object.freeze({
@@ -14,24 +13,12 @@ const parserOptions = Object.freeze({
  */
 export default [
   {
-    ignores: [
-      "**/node_modules",
-      "dist",
-      "coverage",
-    ],
+    ignores: ["**/node_modules", "dist", "coverage"],
   },
   eslint.configs.recommended,
   ...tsEslint.configs.recommendedTypeChecked,
-  eslintConfigPrettier,
   {
-    files: [
-      "**/*.ts",
-      "**/*.mts",
-      "**/*.cts",
-      "**/*.js",
-      "**/*.mjs",
-      "**/*.cjs",
-    ],
+    files: ["**/*.ts", "**/*.mts", "**/*.cts", "**/*.js", "**/*.mjs", "**/*.cjs"],
     languageOptions: {
       globals: {
         Atomics: "readonly",

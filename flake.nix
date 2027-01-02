@@ -24,7 +24,6 @@
           pnpm
           typescript
           treefmt
-          dprint
         ];
       };
     });
