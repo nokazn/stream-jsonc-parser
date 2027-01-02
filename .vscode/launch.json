@@ -9,10 +9,7 @@
       "request": "launch",
       "name": "Launch Program",
       "autoAttachChildProcesses": true,
-      "skipFiles": [
-        "<node_internals>/**",
-        "**/node_modules/**"
-      ],
+      "skipFiles": ["<node_internals>/**", "**/node_modules/**"],
       "program": "${workspaceFolder}/node_modules/vitest/vitest.mjs",
       "smartStep": true,
       "console": "integratedTerminal"

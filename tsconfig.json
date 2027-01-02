@@ -14,31 +14,25 @@
     // "allowArbitraryExtensions": true,                 /* Enable importing files with any extension, provided a declaration file is present. */
 
     /* Emit */
-    "allowJs": true, /* Type-check `eslint.config.js` too. */
-    "noEmit": true, /* Files are emitted only through `tsconfig.build.json`. */
-    "declaration": true, /* Generate .d.ts files from TypeScript and JavaScript files in your project. */
-    "declarationMap": true, /* Create sourcemaps for d.ts files. */
+    "allowJs": true /* Type-check `eslint.config.js` too. */,
+    "noEmit": true /* Files are emitted only through `tsconfig.build.json`. */,
+    "declaration": true /* Generate .d.ts files from TypeScript and JavaScript files in your project. */,
+    "declarationMap": true /* Create sourcemaps for d.ts files. */,
 
     /* Interop Constraints */
     // "isolatedModules": true,                          /* Ensure that each file can be safely transpiled without relying on other imports. */
-    "verbatimModuleSyntax": false, /* Do not transform or elide any imports or exports not marked as type-only, ensuring they are written in the output file's format based on the 'module' setting. */
+    "verbatimModuleSyntax": false /* Do not transform or elide any imports or exports not marked as type-only, ensuring they are written in the output file's format based on the 'module' setting. */,
 
     /* Type Checking */
-    "strict": true, /* Enable all strict type-checking options. */
-    "noUnusedLocals": true, /* Enable error reporting when local variables aren't read. */
-    "noUnusedParameters": true, /* Raise an error when a function parameter isn't read. */
-    "exactOptionalPropertyTypes": true, /* Interpret optional property types as written, rather than adding 'undefined'. */
-    "noFallthroughCasesInSwitch": true, /* Enable error reporting for fallthrough cases in switch statements. */
-    "noUncheckedIndexedAccess": true, /* Add 'undefined' to a type when accessed using an index. */
-    "noImplicitOverride": true, /* Ensure overriding members in derived classes are marked with an override modifier. */
+    "strict": true /* Enable all strict type-checking options. */,
+    "noUnusedLocals": true /* Enable error reporting when local variables aren't read. */,
+    "noUnusedParameters": true /* Raise an error when a function parameter isn't read. */,
+    "exactOptionalPropertyTypes": true /* Interpret optional property types as written, rather than adding 'undefined'. */,
+    "noFallthroughCasesInSwitch": true /* Enable error reporting for fallthrough cases in switch statements. */,
+    "noUncheckedIndexedAccess": true /* Add 'undefined' to a type when accessed using an index. */,
+    "noImplicitOverride": true /* Ensure overriding members in derived classes are marked with an override modifier. */,
     "noPropertyAccessFromIndexSignature": true /* Enforces using indexed accessors for keys declared using an indexed type. */
   },
-  "include": [
-    "./**/*.ts",
-    "./**/*.js"
-  ],
-  "exclude": [
-    "**/node_modules",
-    "dist"
-  ]
+  "include": ["./**/*.ts", "./**/*.js"],
+  "exclude": ["**/node_modules", "dist"]
 }

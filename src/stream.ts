@@ -32,9 +32,7 @@ const toIterable = (source: JsoncSource): Iterable<JsoncChunk> | AsyncIterable<J
   if (typeof source === "string" || ArrayBuffer.isView(source)) {
     return [source];
   }
-  return Symbol.asyncIterator in source || Symbol.iterator in source
-    ? source
-    : readStream(source);
+  return Symbol.asyncIterator in source || Symbol.iterator in source ? source : readStream(source);
 };
 
 /**

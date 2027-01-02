@@ -39,9 +39,7 @@ import { streamValues } from "stream-jsonc-parser";
 
 // { "users": [{ "name": "a" }, { "name": "b" }] }
 const response = await fetch("https://example.com/users.jsonc");
-for await (
-  const { path, value } of streamValues(response.body!, ["users", "*"])
-) {
+for await (const { path, value } of streamValues(response.body!, ["users", "*"])) {
   console.log(path, value);
   // ["users", 0] { name: "a" }
   // ["users", 1] { name: "b" }

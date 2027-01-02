@@ -17,13 +17,12 @@ const EXPECTATION = Object.freeze({
 type Expectation = (typeof EXPECTATION)[keyof typeof EXPECTATION];
 
 /** an array or an object which is not closed yet */
-type Frame =
-  & {
-    /** whether the path to this container matches the beginning of the pattern */
-    isOnPath: boolean;
-  }
-  & (
-    // `container` is undefined when the contents are not needed
+type Frame = {
+  /** whether the path to this container matches the beginning of the pattern */
+  isOnPath: boolean;
+} &
+  // `container` is undefined when the contents are not needed
+  (
     | { type: "array"; container: JsoncValue[] | undefined; key: number }
     | { type: "object"; container: JsoncObject | undefined; key: string }
   );
@@ -129,19 +128,13 @@ export class DocumentParser {
         break;
       case "]":
         // a value is also expected after a comma, so a trailing comma is allowed
-        if (
-          this.#expectation === EXPECTATION.VALUE_OR_END
-          || this.#expectation === EXPECTATION.COMMA_OR_END_ARRAY
-        ) {
+        if (this.#expectation === EXPECTATION.VALUE_OR_END || this.#expectation === EXPECTATION.COMMA_OR_END_ARRAY) {
           this.#closeContainer();
           return;
         }
         break;
       case "}":
-        if (
-          this.#expectation === EXPECTATION.KEY_OR_END
-          || this.#expectation === EXPECTATION.COMMA_OR_END_OBJECT
-        ) {
+        if (this.#expectation === EXPECTATION.KEY_OR_END || this.#expectation === EXPECTATION.COMMA_OR_END_OBJECT) {
           this.#closeContainer();
           return;
         }
@@ -205,7 +198,10 @@ export class DocumentParser {
     }
     if (parent?.container === undefined) {
       if (this.#isSelected) {
-        this.#onValue(value, this.#frames.map(({ key }) => key));
+        this.#onValue(
+          value,
+          this.#frames.map(({ key }) => key),
+        );
       }
     } else if (parent.type === "array") {
       parent.container.push(value);

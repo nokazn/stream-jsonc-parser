@@ -125,7 +125,7 @@ const DOCUMENT = `\uFEFF// leading comment
   "nested": {"": {}, "a": [[], [{"b": 1,},],],},
 }\r\n// trailing comment`;
 const DOCUMENT_VALUE = {
-  string: "aあ😀\n\"\\/\b\f\r\tあ😀 // not a comment /* neither */",
+  string: 'aあ😀\n"\\/\b\f\r\tあ😀 // not a comment /* neither */',
   numbers: [0, -0, 12, -3.5, 1000, 0.025, 100],
   literals: [true, false, null],
   nested: { "": {}, a: [[], [{ b: 1 }]] },
@@ -181,7 +181,7 @@ describe("parse", () => {
     [`{"a"}`, "Expected `:`, but got `}`", 1, 5],
     [`{"a":}`, "Expected a value, but got `}`", 1, 6],
     [`{"a":,}`, "Expected a value, but got `,`", 1, 6],
-    [`{"a":1 "b":2}`, "Expected `,` or `}`, but got `\"b\"`", 1, 8],
+    [`{"a":1 "b":2}`, 'Expected `,` or `}`, but got `"b"`', 1, 8],
     [`{"a":1]`, "Expected `,` or `}`, but got `]`", 1, 7],
     ["1 2", "Expected end of input, but got `2`", 1, 3],
     ["1,", "Expected end of input, but got `,`", 1, 2],
@@ -236,7 +236,7 @@ describe("parse", () => {
   test("agrees with `JSON.parse()` on mutated documents", () => {
     const seed = JSON.stringify({ a: [1, -2.5e3, true, null, "x\n\u0001"], b: { c: false, d: "" } });
     // comments and trailing commas are the only extensions to JSON, so they are left out
-    const alphabet = [..."{}[]:\"\\0123456789-+.eEtrufalsn \n\t"];
+    const alphabet = [...'{}[]:"\\0123456789-+.eEtrufalsn \n\t'];
     let state = 1;
     const random = (max: number) => {
       state = (state * 48271) % 2147483647;
@@ -367,23 +367,29 @@ describe("streamValues", () => {
 
   test.each<[path: JsoncPath, expected: [JsoncPath, unknown][]]>([
     [[], [[[], parse(input)]]],
-    [["users", "*"], [
-      [["users", 0], { id: 1, tags: ["a"] }],
-      [["users", 1], 2],
-      [["users", 2], { id: 3 }],
-    ]],
+    [
+      ["users", "*"],
+      [
+        [["users", 0], { id: 1, tags: ["a"] }],
+        [["users", 1], 2],
+        [["users", 2], { id: 3 }],
+      ],
+    ],
     [["users", 2], [[["users", 2], { id: 3 }]]],
     [["users", "2"], []],
     [["map", "0"], [[["map", "0"], { id: 6 }]]],
     [["map", 0], []],
-    [["*", "*", "id"], [
-      [["ignored", 0, "id"], 0],
-      [["users", 0, "id"], 1],
-      [["users", 2, "id"], 3],
-      [["map", "x", "id"], 4],
-      [["map", "y", "id"], 5],
-      [["map", "0", "id"], 6],
-    ]],
+    [
+      ["*", "*", "id"],
+      [
+        [["ignored", 0, "id"], 0],
+        [["users", 0, "id"], 1],
+        [["users", 2, "id"], 3],
+        [["map", "x", "id"], 4],
+        [["map", "y", "id"], 5],
+        [["map", "0", "id"], 6],
+      ],
+    ],
     [["id"], []],
     [["users", "*", "id", "*"], []],
   ])("yields the values at %j", async (path, expected) => {
@@ -430,7 +436,7 @@ describe("streamValues", () => {
     await expect(collect(`{ "a": [1 2] }`, ["b"])).rejects.toThrow(JsoncSyntaxError);
     await expect(collect(`{ "b": 1`, ["b"])).rejects.toThrow(JsoncSyntaxError);
     await expect(collect(`{ "a": "\\x" }`, ["b"])).rejects.toThrow("Invalid escape sequence");
-    await expect(collect(`{ "a": ["c" "d"] }`, ["b"])).rejects.toThrow("but got `\"d\"`");
+    await expect(collect(`{ "a": ["c" "d"] }`, ["b"])).rejects.toThrow('but got `"d"`');
   });
 
   test.each<[string, (stream: ReadableStream<JsoncChunk>) => JsoncSource]>([

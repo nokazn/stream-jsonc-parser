@@ -44,7 +44,7 @@ const KEYWORDS: ReadonlyMap<string, boolean | null> = new Map([
 ]);
 
 const ESCAPES: ReadonlyMap<string, string> = new Map([
-  ["\"", "\""],
+  ['"', '"'],
   ["\\", "\\"],
   ["/", "/"],
   ["b", "\b"],
