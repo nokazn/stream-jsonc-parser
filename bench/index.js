@@ -110,6 +110,10 @@ if (command === "--measure") {
   console.log(JSON.stringify(await measure(name, file)));
 } else {
   const sizes = process.argv.slice(2).map(Number);
+  if (!sizes.every((size) => Number.isFinite(size) && size > 0)) {
+    console.error("usage: pnpm bench [size in MB]...");
+    process.exit(1);
+  }
   const directory = mkdtempSync(join(tmpdir(), "stream-jsonc-parser-"));
   try {
     for (const size of sizes.length > 0 ? sizes : [10, 100]) {

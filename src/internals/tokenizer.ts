@@ -72,8 +72,13 @@ const isWordPart = (code: number): boolean =>
   (code >= 0x61 && code <= 0x7a) || (code >= 0x41 && code <= 0x5a) || isDigit(code) || code === 0x5f || code === 0x24;
 
 /** quotes a part of a document for an error message */
-export const quote = (text: string): string =>
-  `\`${text.length > MAX_QUOTED_LENGTH ? `${text.slice(0, MAX_QUOTED_LENGTH)}…` : text}\``;
+export const quote = (text: string): string => {
+  if (text.length <= MAX_QUOTED_LENGTH) {
+    return `\`${text}\``;
+  }
+  // doesn't leave the first half of a surrogate pair
+  return `\`${text.slice(0, MAX_QUOTED_LENGTH).replace(/[\uD800-\uDBFF]$/, "")}…\``;
+};
 
 /**
  * Copies a string cut out of a chunk. Engines such as V8 make a slice refer to the original string,
@@ -304,8 +309,8 @@ export class Tokenizer {
       index++;
     }
     this.#buffer += chunk.slice(start, index);
-    // the token may continue in the next chunk otherwise
-    if (index < chunk.length) {
+    // the token may continue in the next chunk otherwise, unless it is already too long for a keyword
+    if (index < chunk.length || this.#buffer.length > MAX_QUOTED_LENGTH) {
       this.#finishKeyword();
     }
     return index;

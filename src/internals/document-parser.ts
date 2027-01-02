@@ -62,10 +62,10 @@ export class DocumentParser {
   }
 
   write(chunk: JsoncChunk): void {
-    if (chunk.length === 0) {
-      return;
-    }
     this.#run(() => {
+      if (chunk.length === 0) {
+        return;
+      }
       if (typeof chunk === "string") {
         this.#flushDecoder();
         this.#tokenizer.write(chunk);

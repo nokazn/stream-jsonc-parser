@@ -236,6 +236,11 @@ describe("parse", () => {
     expect(() => parse("x".repeat(1000))).toThrow(`Unexpected \`${"x".repeat(32)}…\` (line 1, column 1)`);
   });
 
+  test("doesn't cut a surrogate pair in an error message", () => {
+    // `"` and 30 letters precede the emoji
+    expect(() => parse(`[1 "${"a".repeat(30)}😀b"]`)).toThrow(`got \`"${"a".repeat(30)}…\` (`);
+  });
+
   test("agrees with `JSON.parse()` on mutated documents", () => {
     const seed = JSON.stringify({ a: [1, -2.5e3, true, null, "x\n\u0001"], b: { c: false, d: "" } });
     // comments and trailing commas are the only extensions to JSON, so they are left out
@@ -293,7 +298,16 @@ describe("JsoncParser#write", () => {
     const error = catchError(() => parser.write("}"));
     expect(error).toBeInstanceOf(JsoncSyntaxError);
     expect(catchError(() => parser.write("2]"))).toBe(error);
+    expect(catchError(() => parser.write(""))).toBe(error);
     expect(catchError(() => parser.end())).toBe(error);
+  });
+
+  test("rejects a long unknown word without waiting for the end of it", () => {
+    const word = "x".repeat(100);
+    const error = catchError(() => parse(word));
+    const parser = new JsoncParser();
+    expect(catchError(() => parser.write(word))).toStrictEqual(error);
+    expect(catchError(() => parseInChunks(word.split("")))).toStrictEqual(error);
   });
 
   test("can be reused after `end()` or `parse()` fails", () => {
