@@ -31,4 +31,17 @@ export default [
       reportUnusedDisableDirectives: "error",
     },
   },
+  {
+    files: ["bench/**/*.js"],
+    languageOptions: {
+      globals: {
+        URL: "readonly",
+        clearInterval: "readonly",
+        console: "readonly",
+        performance: "readonly",
+        process: "readonly",
+        setInterval: "readonly",
+      },
+    },
+  },
 ];

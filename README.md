@@ -86,6 +86,21 @@ What `JSON.parse()` accepts results in the same value. In addition, these are al
 
 Other extensions such as JSON5's single quotes and unquoted keys are syntax errors.
 
+## Performance
+
+Going through an array of objects in a 100 MB file, measured by `pnpm bench 100` on Node.js 26:
+
+|                         | Peak memory | CPU time | Elapsed | First item | Longest block of the event loop |
+| ----------------------- | ----------: | -------: | ------: | ---------: | ------------------------------: |
+| `JSON.parse()`          |      385 MB |    0.8 s |   0.7 s |      0.6 s |                          0.65 s |
+| `parse()`               |      607 MB |    3.0 s |   2.2 s |      2.2 s |                           2.2 s |
+| `parseStream()`         |      538 MB |    3.2 s |   2.0 s |      2.0 s |                          0.02 s |
+| `streamValues()`, `"*"` |       80 MB |    2.2 s |   2.0 s |     0.02 s |                          0.02 s |
+
+- `streamValues()` uses a constant amount of memory however large the document is, unless you keep the values. It can also read a document longer than the longest string (about 512 MB in Node.js), which `JSON.parse()` can't.
+- `streamValues()` doesn't block the event loop for long, because it works chunk by chunk.
+- It doesn't save CPU time. `JSON.parse()`, which is native code, takes less, so prefer it when the document is plain JSON and small enough to keep in memory.
+
 ## Requirements
 
 Node.js 22.12 or later, or a modern browser. The package is an ES module, which `require()` can also load in these versions of Node.js.
@@ -97,4 +112,5 @@ pnpm install
 pnpm test
 pnpm check # format, lint and types
 pnpm build
+pnpm bench # compare with `JSON.parse()`
 ```

@@ -35,6 +35,7 @@
     }
   },
   "scripts": {
+    "bench": "pnpm build && node bench/index.js",
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "check": "concurrently -c auto npm:check:*",
     "check:fmt": "oxfmt --check",
